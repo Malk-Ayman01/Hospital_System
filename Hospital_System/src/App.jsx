@@ -54,7 +54,7 @@ function App() {
                     />
                     <Route path="/sales/login" element={<SalesLogin />} />
 
-                    {/* Admin: مفتوح مؤقتاً للتجربة (TODO: رجّع RequireRole قبل النشر) */}
+            
                     <Route path="/admin/dashboard" element={<AdminDashboard />} />
                 </Route>
             </Routes>
