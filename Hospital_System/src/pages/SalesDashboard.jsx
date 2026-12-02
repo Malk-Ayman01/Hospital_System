@@ -6,6 +6,8 @@ import {
     updateAppointmentStatus,
     payInvoice
 } from "../services/salesService"
+
+
 const CALLED = "الدكتور طلبه"
 
 const statusClasses = {
@@ -18,8 +20,10 @@ const statusClasses = {
 
 const statuses = Object.keys(statusClasses)
 
+
 const waitingStatuses = ["في الاستقبال", "في انتظار الكشف", CALLED]
-    
+
+
 const statusToApi = {
     "في الاستقبال": "pending",
     "في انتظار الكشف": "confirmed",
@@ -38,6 +42,7 @@ const textFields = [
     ["department", "القسم الطبي"],
     ["doctor", "الطبيب"]
 ]
+
 
 const POLL_INTERVAL = 3000
 
@@ -59,7 +64,13 @@ const toRows = (appointments, invoices) =>
             id: appointmentId,
             queueNumber: appointment.queueNumber || `Q-${101 + index}`,
             patient: appointment.patientId?.userId?.fullName || "غير معروف",
-            department: appointment.departmentId?.name || appointment.department?.name || "-",
+            department:
+                appointment.departmentId?.name ||
+                appointment.department?.name ||
+                appointment.doctorId?.departmentId?.name ||
+                appointment.doctorId?.department?.name ||
+                appointment.doctorId?.specialty ||
+                "-",
             doctor: appointment.doctorId?.userId?.fullName || "غير محدد",
             status: apiToStatus[appointment.status] || "في الاستقبال",
             price: invoice?.amount || invoice?.total || 0,
@@ -67,7 +78,6 @@ const toRows = (appointments, invoices) =>
             invoiceId: getId(invoice)
         }
     })
-
 
 const playBeep = () => {
     try {
@@ -84,10 +94,9 @@ const playBeep = () => {
         oscillator.stop(context.currentTime + 0.4)
         oscillator.onended = () => context.close()
     } catch {
-    
+        
     }
 }
-
 export default function SalesDashboard() {
     const navigate = useNavigate()
     const [queue, setQueue] = useState([])
@@ -98,6 +107,8 @@ export default function SalesDashboard() {
     const [message, setMessage] = useState("")
     const [error, setError] = useState("")
     const [alerts, setAlerts] = useState([])
+
+    
     const previousCalled = useRef(new Set())
     const initialized = useRef(false)
 
@@ -138,7 +149,7 @@ export default function SalesDashboard() {
             setQueue(rows)
             setError("")
         } catch (err) {
-            // أثناء التحديث التلقائي بنتجاهل الخطأ المؤقت وبنحاول تاني
+            
             if (!silent) {
                 setError(err.message || "تعذّر الاتصال بالخادم.")
             }
@@ -155,13 +166,14 @@ export default function SalesDashboard() {
         return () => clearInterval(timer)
     }, [])
 
+    
     const doctors = [...new Set(queue.map((item) => item.doctor))]
 
     const waitingCount = (doctor) =>
         queue.filter((item) => item.doctor === doctor && waitingStatuses.includes(item.status))
             .length
 
-     
+    
     const activeDoctor = doctors.includes(selectedDoctor) ? selectedDoctor : "all"
 
     const filteredQueue = queue
@@ -177,7 +189,7 @@ export default function SalesDashboard() {
         setForm({ ...item, paid: String(item.paid) })
     }
 
-
+    
     const handleCall = async (item) => {
         try {
             await updateAppointmentStatus(item.id, statusToApi["داخل العيادة"])
@@ -229,7 +241,6 @@ export default function SalesDashboard() {
         `rounded-full px-4 py-2 text-sm font-semibold transition ${
             active ? "bg-primary text-white" : "bg-secondary text-primary hover:opacity-80"
         }`
-
     return (
         <main className="min-h-screen bg-secondary px-4 py-10 sm:px-6">
             <div className="mx-auto max-w-6xl">
