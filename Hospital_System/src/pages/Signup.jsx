@@ -73,7 +73,7 @@ export default function Signup() {
         }
 
         if (accountType !== "patient" && !accessCode.trim()) {
-            nextErrors.accessCode = "Access code is required for Doctor and Receptionist accounts."
+            nextErrors.accessCode = "Access code is required for this account type."
         }
 
         if (form.gender === "") {
@@ -91,7 +91,6 @@ export default function Signup() {
         setErrors(nextErrors)
         return Object.keys(nextErrors).length === 0
     }
-
     const handleSubmit = async (event) => {
         event.preventDefault()
 
@@ -245,6 +244,7 @@ export default function Signup() {
                                     <option value="patient">Patient</option>
                                     <option value="doctor">Doctor</option>
                                     <option value="receptionist">Receptionist</option>
+                                    <option value="admin">Admin</option>
                                 </select>
                             </div>
 
@@ -351,7 +351,6 @@ export default function Signup() {
                                 )}
                             </div>
                         </div>
-
                         {/* Password */}
                         <div>
                             <label

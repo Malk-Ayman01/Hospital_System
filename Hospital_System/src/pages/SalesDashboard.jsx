@@ -1,58 +1,36 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-
-// Static data for now, replace with the API response when it is ready
-const initialQueue = [
-    {
-        id: 1,
-        queueNumber: "Q-101",
-        patient: "محمد إبراهيم",
-        department: "أمراض القلب",
-        doctor: "د. أحمد الشريف",
-        status: "في انتظار الكشف",
-        price: 300,
-        paid: true
-    },
-    {
-        id: 2,
-        queueNumber: "Q-102",
-        patient: "منى عبد الله",
-        department: "الأعصاب",
-        doctor: "د. محمود حسن",
-        status: "داخل العيادة",
-        price: 400,
-        paid: true
-    },
-    {
-        id: 3,
-        queueNumber: "Q-103",
-        patient: "خالد مصطفى",
-        department: "الباطنة",
-        doctor: "د. هشام مهران",
-        status: "تم الكشف",
-        price: 250,
-        paid: false
-    },
-    {
-        id: 4,
-        queueNumber: "Q-104",
-        patient: "أحمد سعيد",
-        department: "العظام",
-        doctor: "د. طارق العوضي",
-        status: "في الاستقبال",
-        price: 350,
-        paid: false
-    }
-]
+import {
+    getAppointments,
+    getInvoices,
+    updateAppointmentStatus,
+    payInvoice
+} from "../services/salesService"
+const CALLED = "الدكتور طلبه"
 
 const statusClasses = {
     "في الاستقبال": "bg-secondary text-primary",
     "في انتظار الكشف": "bg-amber-50 text-amber-700",
+    [CALLED]: "bg-green-600 text-white",
     "داخل العيادة": "bg-primary text-white",
     "تم الكشف": "bg-green-100 text-green-700"
 }
 
 const statuses = Object.keys(statusClasses)
+
+const waitingStatuses = ["في الاستقبال", "في انتظار الكشف", CALLED]
+    
+const statusToApi = {
+    "في الاستقبال": "pending",
+    "في انتظار الكشف": "confirmed",
+    [CALLED]: "called",
+    "داخل العيادة": "in_progress",
+    "تم الكشف": "completed"
+}
+
+const apiToStatus = Object.fromEntries(
+    Object.entries(statusToApi).map(([label, value]) => [value, label])
+)
 
 const textFields = [
     ["queueNumber", "رقم الطابور"],
@@ -61,27 +39,153 @@ const textFields = [
     ["doctor", "الطبيب"]
 ]
 
+const POLL_INTERVAL = 3000
+
+const toList = (data) => (Array.isArray(data) ? data : (data?.data ?? data?.items ?? []))
+
+const getId = (value) => (typeof value === "object" ? (value?._id ?? value?.id) : value)
+
+const toRows = (appointments, invoices) =>
+    toList(appointments).map((appointment, index) => {
+        const appointmentId = getId(appointment)
+
+        const invoice = toList(invoices).find(
+            (item) =>
+                getId(item.appointmentId) === appointmentId ||
+                getId(item.appointment) === appointmentId
+        )
+
+        return {
+            id: appointmentId,
+            queueNumber: appointment.queueNumber || `Q-${101 + index}`,
+            patient: appointment.patientId?.userId?.fullName || "غير معروف",
+            department: appointment.departmentId?.name || appointment.department?.name || "-",
+            doctor: appointment.doctorId?.userId?.fullName || "غير محدد",
+            status: apiToStatus[appointment.status] || "في الاستقبال",
+            price: invoice?.amount || invoice?.total || 0,
+            paid: invoice?.status === "paid" || invoice?.paid === true,
+            invoiceId: getId(invoice)
+        }
+    })
+
+
+const playBeep = () => {
+    try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext
+        const context = new AudioContextClass()
+        const oscillator = context.createOscillator()
+        const gain = context.createGain()
+
+        oscillator.connect(gain)
+        gain.connect(context.destination)
+        oscillator.frequency.value = 880
+        gain.gain.value = 0.2
+        oscillator.start()
+        oscillator.stop(context.currentTime + 0.4)
+        oscillator.onended = () => context.close()
+    } catch {
+    
+    }
+}
+
 export default function SalesDashboard() {
     const navigate = useNavigate()
-    const [queue, setQueue] = useState(initialQueue)
+    const [queue, setQueue] = useState([])
+    const [loading, setLoading] = useState(true)
     const [search, setSearch] = useState("")
+    const [selectedDoctor, setSelectedDoctor] = useState("all")
     const [form, setForm] = useState(null)
     const [message, setMessage] = useState("")
+    const [error, setError] = useState("")
+    const [alerts, setAlerts] = useState([])
+    const previousCalled = useRef(new Set())
+    const initialized = useRef(false)
 
-    const filteredQueue = queue.filter((item) =>
-        [item.queueNumber, item.patient, item.department, item.doctor, item.status]
-            .join(" ")
-            .toLowerCase()
-            .includes(search.trim().toLowerCase())
-    )
+    const showMessage = (text) => {
+        setMessage(text)
+        setTimeout(() => setMessage(""), 3000)
+    }
+
+    const detectCalls = (rows) => {
+        const calledNow = rows.filter((row) => row.status === CALLED)
+
+        if (initialized.current) {
+            const fresh = calledNow.filter((row) => !previousCalled.current.has(row.id))
+
+            if (fresh.length > 0) {
+                setAlerts((previous) => [
+                    ...previous,
+                    ...fresh.map((row) => ({
+                        id: `${row.id}-${Date.now()}`,
+                        text: `${row.doctor} طلب المريض ${row.patient}`
+                    }))
+                ])
+                playBeep()
+            }
+        }
+
+        previousCalled.current = new Set(calledNow.map((row) => row.id))
+    }
+
+    const loadQueue = async (silent = false) => {
+        try {
+            const [appointments, invoices] = await Promise.all([getAppointments(), getInvoices()])
+
+            const rows = toRows(appointments, invoices)
+
+            detectCalls(rows)
+            initialized.current = true
+            setQueue(rows)
+            setError("")
+        } catch (err) {
+            // أثناء التحديث التلقائي بنتجاهل الخطأ المؤقت وبنحاول تاني
+            if (!silent) {
+                setError(err.message || "تعذّر الاتصال بالخادم.")
+            }
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    useEffect(() => {
+        loadQueue()
+
+        const timer = setInterval(() => loadQueue(true), POLL_INTERVAL)
+
+        return () => clearInterval(timer)
+    }, [])
+
+    const doctors = [...new Set(queue.map((item) => item.doctor))]
+
+    const waitingCount = (doctor) =>
+        queue.filter((item) => item.doctor === doctor && waitingStatuses.includes(item.status))
+            .length
+
+     
+    const activeDoctor = doctors.includes(selectedDoctor) ? selectedDoctor : "all"
+
+    const filteredQueue = queue
+        .filter((item) => activeDoctor === "all" || item.doctor === activeDoctor)
+        .filter((item) =>
+            [item.queueNumber, item.patient, item.department, item.doctor, item.status]
+                .join(" ")
+                .toLowerCase()
+                .includes(search.trim().toLowerCase())
+        )
 
     const openEditForm = (item) => {
         setForm({ ...item, paid: String(item.paid) })
     }
 
-    const handleCall = (item) => {
-        setMessage(`تم استدعاء المريض ${item.patient}`)
-        setTimeout(() => setMessage(""), 3000)
+
+    const handleCall = async (item) => {
+        try {
+            await updateAppointmentStatus(item.id, statusToApi["داخل العيادة"])
+            await loadQueue(true)
+            showMessage(`تم إدخال المريض ${item.patient}`)
+        } catch (err) {
+            setError(err.message)
+        }
     }
 
     const handleChange = (event) => {
@@ -93,23 +197,38 @@ export default function SalesDashboard() {
         }))
     }
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault()
 
-        const row = {
-            ...form,
-            price: Number(form.price),
-            paid: form.paid === "true"
-        }
+        const original = queue.find((item) => item.id === form.id)
+        const paid = form.paid === "true"
 
-        setQueue((previous) => previous.map((item) => (item.id === row.id ? row : item)))
-        setForm(null)
+        try {
+            if (form.status !== original.status) {
+                await updateAppointmentStatus(form.id, statusToApi[form.status])
+            }
+
+            if (paid && !original.paid && form.invoiceId) {
+                await payInvoice(form.invoiceId)
+            }
+
+            await loadQueue(true)
+            setForm(null)
+            showMessage("تم حفظ التعديلات")
+        } catch (err) {
+            setError(err.message)
+        }
     }
 
     const inputClass =
         "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-secondary"
 
     const labelClass = "mb-1.5 block text-sm font-medium text-slate-700"
+
+    const tabClass = (active) =>
+        `rounded-full px-4 py-2 text-sm font-semibold transition ${
+            active ? "bg-primary text-white" : "bg-secondary text-primary hover:opacity-80"
+        }`
 
     return (
         <main className="min-h-screen bg-secondary px-4 py-10 sm:px-6">
@@ -129,7 +248,6 @@ export default function SalesDashboard() {
                     <div className="flex gap-3">
                         <Link
                             to="/appointment"
-                            type="button"
                             className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:opacity-90">
                             تسجيل مريض جديد
                         </Link>
@@ -143,12 +261,41 @@ export default function SalesDashboard() {
                     </div>
                 </div>
 
+                {/* Doctor call alerts */}
+                {alerts.map((alert) => (
+                    <div
+                        key={alert.id}
+                        role="alert"
+                        className="mb-4 flex items-center justify-between gap-4 rounded-xl bg-green-600 p-4 text-sm font-semibold text-white shadow-lg">
+                        <span>🔔 {alert.text}</span>
+
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setAlerts((previous) =>
+                                    previous.filter((item) => item.id !== alert.id)
+                                )
+                            }
+                            className="rounded-lg bg-white/20 px-3 py-1 text-xs hover:bg-white/30">
+                            إغلاق
+                        </button>
+                    </div>
+                ))}
+
                 {message && (
                     <div
                         role="status"
                         aria-live="polite"
                         className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
                         {message}
+                    </div>
+                )}
+
+                {error && (
+                    <div
+                        role="alert"
+                        className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+                        {error}
                     </div>
                 )}
 
@@ -164,6 +311,26 @@ export default function SalesDashboard() {
                             onChange={(event) => setSearch(event.target.value)}
                             className={`${inputClass} sm:max-w-xs`}
                         />
+                    </div>
+
+                    {/* Doctor tabs */}
+                    <div className="mb-6 flex flex-wrap gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setSelectedDoctor("all")}
+                            className={tabClass(activeDoctor === "all")}>
+                            الكل ({queue.length})
+                        </button>
+
+                        {doctors.map((doctor) => (
+                            <button
+                                key={doctor}
+                                type="button"
+                                onClick={() => setSelectedDoctor(doctor)}
+                                className={tabClass(activeDoctor === doctor)}>
+                                {doctor} ({waitingCount(doctor)})
+                            </button>
+                        ))}
                     </div>
 
                     <div className="overflow-x-auto">
@@ -185,7 +352,9 @@ export default function SalesDashboard() {
                                 {filteredQueue.map((item) => (
                                     <tr
                                         key={item.id}
-                                        className="text-slate-700">
+                                        className={`text-slate-700 ${
+                                            item.status === CALLED ? "bg-green-50" : ""
+                                        }`}>
                                         <td className="p-4 font-mono font-bold text-primary">
                                             {item.queueNumber}
                                         </td>
@@ -210,7 +379,7 @@ export default function SalesDashboard() {
                                                     type="button"
                                                     onClick={() => handleCall(item)}
                                                     className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white">
-                                                    استدعاء
+                                                    {item.status === CALLED ? "إدخال" : "استدعاء"}
                                                 </button>
 
                                                 <button
@@ -229,7 +398,7 @@ export default function SalesDashboard() {
                                         <td
                                             colSpan={8}
                                             className="p-6 text-center text-slate-500">
-                                            لا توجد نتائج.
+                                            {loading ? "جاري التحميل..." : "لا توجد نتائج."}
                                         </td>
                                     </tr>
                                 )}
@@ -259,9 +428,8 @@ export default function SalesDashboard() {
                                     name={name}
                                     type="text"
                                     value={form[name]}
-                                    onChange={handleChange}
-                                    required
-                                    className={inputClass}
+                                    readOnly
+                                    className={`${inputClass} bg-slate-50`}
                                 />
                             </div>
                         ))}
@@ -295,10 +463,9 @@ export default function SalesDashboard() {
                                     id="price"
                                     name="price"
                                     type="number"
-                                    min="0"
                                     value={form.price}
-                                    onChange={handleChange}
-                                    className={inputClass}
+                                    readOnly
+                                    className={`${inputClass} bg-slate-50`}
                                 />
                             </div>
 

@@ -143,7 +143,7 @@ export default function Home() {
 
           {/*  Patient Item */}
           <Link
-            to="/PatientDashboard"
+            // to="/PatientDashboard"
             className="mb-3 flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4 transition hover:border-primary hover:bg-secondary"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-dark text-white">
@@ -168,7 +168,7 @@ export default function Home() {
 
           {/* Sales Item */}
           <Link
-            to="/SalesDashboard"
+            // to="/SalesDashboard"
             className="mb-3 flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4 transition hover:border-primary hover:bg-secondary"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
@@ -189,7 +189,7 @@ export default function Home() {
 
           {/* Doctor Item */}
           <Link
-            to="/DoctorDashboard"
+            // to="/DoctorDashboard"
             className="mb-3 flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4 transition hover:border-primary hover:bg-secondary"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-dark text-white">
@@ -212,7 +212,7 @@ export default function Home() {
 
           {/*  Item 5 */}
       <Link
-            to="/AdminDashboard"
+            // to="/AdminDashboard"
             className="mb-3 flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-4 transition hover:border-primary hover:bg-secondary"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
