@@ -6,8 +6,6 @@ import {
     updateAppointmentStatus,
     payInvoice
 } from "../services/salesService"
-
-// الحالة اللي بتظهر لما الدكتور ينادي المريض
 const CALLED = "الدكتور طلبه"
 
 const statusClasses = {
@@ -20,10 +18,8 @@ const statusClasses = {
 
 const statuses = Object.keys(statusClasses)
 
-// الحالات اللي بتتعدّ "منتظر" جنب اسم الدكتور
 const waitingStatuses = ["في الاستقبال", "في انتظار الكشف", CALLED]
-
-// TODO: عدّلي القيم اليمين لو الباك إند بيستخدم أسماء حالات تانية
+    
 const statusToApi = {
     "في الاستقبال": "pending",
     "في انتظار الكشف": "confirmed",
@@ -43,7 +39,6 @@ const textFields = [
     ["doctor", "الطبيب"]
 ]
 
-// كل كام ملي ثانية الصفحة تسأل الباك إند "في جديد؟"
 const POLL_INTERVAL = 3000
 
 const toList = (data) => (Array.isArray(data) ? data : (data?.data ?? data?.items ?? []))
@@ -73,7 +68,7 @@ const toRows = (appointments, invoices) =>
         }
     })
 
-// صوت تنبيه قصير
+
 const playBeep = () => {
     try {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext
@@ -89,7 +84,7 @@ const playBeep = () => {
         oscillator.stop(context.currentTime + 0.4)
         oscillator.onended = () => context.close()
     } catch {
-        // لو المتصفح منع الصوت، نكمّل من غيره
+    
     }
 }
 
@@ -103,8 +98,6 @@ export default function SalesDashboard() {
     const [message, setMessage] = useState("")
     const [error, setError] = useState("")
     const [alerts, setAlerts] = useState([])
-
-    // بنتتبّع مين كان منادى قبل كده، عشان ننبّه على الجديد بس
     const previousCalled = useRef(new Set())
     const initialized = useRef(false)
 
@@ -162,14 +155,13 @@ export default function SalesDashboard() {
         return () => clearInterval(timer)
     }, [])
 
-    // أسماء الدكاترة (بدون تكرار) وعدد المنتظرين عند كل واحد
     const doctors = [...new Set(queue.map((item) => item.doctor))]
 
     const waitingCount = (doctor) =>
         queue.filter((item) => item.doctor === doctor && waitingStatuses.includes(item.status))
             .length
 
-    // لو الدكتور المختار اختفى (مثلًا اتغيّر اسمه)، نرجع لتاب "الكل"
+     
     const activeDoctor = doctors.includes(selectedDoctor) ? selectedDoctor : "all"
 
     const filteredQueue = queue
@@ -185,7 +177,7 @@ export default function SalesDashboard() {
         setForm({ ...item, paid: String(item.paid) })
     }
 
-    // "استدعاء" / "إدخال": المريض يدخل العيادة
+
     const handleCall = async (item) => {
         try {
             await updateAppointmentStatus(item.id, statusToApi["داخل العيادة"])
