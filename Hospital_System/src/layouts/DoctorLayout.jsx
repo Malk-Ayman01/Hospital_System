@@ -6,7 +6,9 @@ import {
   FilePlus2,
 } from "lucide-react";
 
-import { doctorInfo } from "../data/doctorData";
+// import { doctorInfo } from "../data/doctorData";
+import { useEffect, useState } from "react";
+import { getDoctorDashboardData } from "../services/doctorService";
 
 const navItems = [
   {
@@ -14,11 +16,11 @@ const navItems = [
     path: "/doctor/doctordashboard",
     icon: PieChart,
   },
-  {
-    name: "قائمة الانتظار",
-    path: "/doctor/queue",
-    icon: ListOrdered,
-  },
+  // {
+  //   name: "قائمة الانتظار",
+  //   path: "/doctor/queue",
+  //   icon: ListOrdered,
+  // },
   {
     name: "غرفة الكشف",
     path: "/doctor/consultation",
@@ -32,6 +34,22 @@ const navItems = [
 ];
 
 export default function DoctorLayout() {
+
+  const [doctor, setDoctor] = useState(null);
+
+useEffect(() => {
+  async function loadDoctor() {
+    try {
+      const data = await getDoctorDashboardData();
+      setDoctor(data.doctor);
+    } catch (error) {
+      console.error("Error loading doctor profile:", error);
+    }
+  }
+
+  loadDoctor();
+}, []);
+
   return (
     <div
       dir="rtl"
@@ -46,11 +64,11 @@ export default function DoctorLayout() {
           </p>
 
           <h2 className="font-bold text-dark">
-            {doctorInfo.name}
+            {doctor?.userId?.fullName || "دكتور"}
           </h2>
 
           <p className="text-sm text-slate-500 mt-1">
-            {doctorInfo.specialty}
+            {doctor?.specialty || "التخصص غير محدد"}
           </p>
         </div>
 

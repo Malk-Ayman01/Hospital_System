@@ -1,285 +1,4 @@
 
-// import { useState } from "react";
-// import { useLocation, useNavigate } from "react-router-dom";
-// import {
-//   PieChart,
-//   ListOrdered,
-//   UserRound,
-//   FilePlus2,
-//   Save,
-// } from "lucide-react";
-
-
-// export default function ConsultationRoom() {
-//   const navigate = useNavigate();
-//   const location = useLocation();
-
-//   // Receive the selected patient from the waiting queue
-//   const patient = location.state?.patient || {};
-
-//   // Consultation form data
-//   const [formData, setFormData] = useState({
-//     medicalHistory: "",
-//     vitals: {
-//       bloodPressure: "",
-//       heartRate: "",
-//       temperature: "",
-//     },
-//     notes: "",
-//     diagnosis: "",
-//     medication: "",
-//     dosage: "",
-//     labTest: "",
-//   });
-
-//   const navItems = [
-//     { name: "لوحة تحكم الطبيب", icon: PieChart, path: "/doctor/doctordashboard" },
-//     { name: "قائمة الانتظار", icon: ListOrdered, path: "/doctor/queue" },
-//     { name: "غرفة الكشف", icon: UserRound, path: "/doctor/consultation" },
-//     { name: "السجلات الطبية", icon: FilePlus2, path: "/doctor/records" },
-//   ];
-
-//   // Update a single form field
-//   const handleChange = (field, value) => {
-//     setFormData((prev) => ({
-//       ...prev,
-//       [field]: value,
-//     }));
-//   };
-
-//   // Update vital signs
-//   const handleVitalChange = (field, value) => {
-//     setFormData((prev) => ({
-//       ...prev,
-//       vitals: {
-//         ...prev.vitals,
-//         [field]: value,
-//       },
-//     }));
-//   };
-
-//   // Save consultation data
-//   const handleSubmit = (e) => {
-//     e.preventDefault();
-
-//     const consultation = {
-//       patientId: patient.id,
-//       ...formData,
-//     };
-
-//     console.log("Consultation data:", consultation);
-
-//     // Replace this with an API request when the backend is ready
-//   };
-
-//   return (
-//    <main
-//     dir="rtl"
-//     className="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 bg-slate-50 min-h-screen"
-//   >
-//     {/* SideBar */}
-    
-//         <div className="max-w-7xl mx-auto">
-//           {/* Page Header */}
-//           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
-//             <div>
-//               <h1 className="text-2xl font-bold text-dark">
-//                 غرفة الكشف
-//               </h1>
-
-//               <p className="text-sm text-slate-500 mt-2">
-//                 بيانات المريض: {patient.name || "غير محدد"}
-//               </p>
-//             </div>
-
-//             <button
-//               type="button"
-//               onClick={handleSubmit}
-//               className="flex items-center justify-center gap-2 bg-primary hover:bg-sky-700 text-white px-5 py-3 rounded-xl transition"
-//             >
-//               <Save size={18} />
-//               حفظ الروشتة
-//             </button>
-//           </div>
-
-//           {/* Patient Information */}
-//           <div className="bg-white border border-slate-200 rounded-2xl p-5 mb-6">
-//             <h2 className="font-bold text-dark mb-4">بيانات المريض</h2>
-
-//             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-//               <p>
-//                 <span className="text-slate-500">الاسم: </span>
-//                 <span className="font-semibold">
-//                   {patient.name || "غير متوفر"}
-//                 </span>
-//               </p>
-
-//               <p>
-//                 <span className="text-slate-500">كود المريض: </span>
-//                 <span className="font-semibold">
-//                   {patient.patientCode || "غير متوفر"}
-//                 </span>
-//               </p>
-
-//               <p>
-//                 <span className="text-slate-500">رقم الانتظار: </span>
-//                 <span className="font-semibold">
-//                   {patient.ticketNumber || "غير متوفر"}
-//                 </span>
-//               </p>
-//             </div>
-//           </div>
-
-//           <form onSubmit={handleSubmit}>
-//             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-//               {/* Medical History and Vitals */}
-//               <section className="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-5 space-y-5">
-//                 <div>
-//                   <h2 className="font-bold text-dark mb-3">
-//                     التاريخ الطبي
-//                   </h2>
-
-//                   <textarea
-//                     rows={4}
-//                     value={formData.medicalHistory}
-//                     onChange={(e) =>
-//                       handleChange("medicalHistory", e.target.value)
-//                     }
-//                     placeholder="اكتب التاريخ الطبي للمريض..."
-//                     className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
-//                   />
-//                 </div>
-
-//                 <div>
-//                   <h2 className="font-bold text-dark mb-3">
-//                     القياسات الحيوية
-//                   </h2>
-
-//                   <div className="space-y-3">
-//                     <label className="block text-sm text-slate-600">
-//                       ضغط الدم
-//                       <input
-//                         value={formData.vitals.bloodPressure}
-//                         onChange={(e) =>
-//                           handleVitalChange("bloodPressure", e.target.value)
-//                         }
-//                         placeholder="مثال: 120/80"
-//                         className="w-full mt-1 border border-slate-200 rounded-xl p-3"
-//                       />
-//                     </label>
-
-//                     <label className="block text-sm text-slate-600">
-//                       معدل ضربات القلب
-//                       <input
-//                         value={formData.vitals.heartRate}
-//                         onChange={(e) =>
-//                           handleVitalChange("heartRate", e.target.value)
-//                         }
-//                         placeholder="مثال: 75 bpm"
-//                         className="w-full mt-1 border border-slate-200 rounded-xl p-3"
-//                       />
-//                     </label>
-
-//                     <label className="block text-sm text-slate-600">
-//                       درجة الحرارة
-//                       <input
-//                         value={formData.vitals.temperature}
-//                         onChange={(e) =>
-//                           handleVitalChange("temperature", e.target.value)
-//                         }
-//                         placeholder="مثال: 37 °C"
-//                         className="w-full mt-1 border border-slate-200 rounded-xl p-3"
-//                       />
-//                     </label>
-//                   </div>
-//                 </div>
-//               </section>
-
-//               {/* Consultation Form */}
-//               <section className="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-5 space-y-5">
-//                 <div>
-//                   <label className="block text-sm font-bold text-slate-700 mb-2">
-//                     الأعراض والملاحظات الطبية
-//                   </label>
-//                   <textarea
-//                     rows={4}
-//                     value={formData.notes}
-//                     onChange={(e) => handleChange("notes", e.target.value)}
-//                     placeholder="اكتب أعراض المريض وملاحظات الكشف..."
-//                     className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
-//                   />
-//                 </div>
-
-//                 <div>
-//                   <label className="block text-sm font-bold text-slate-700 mb-2">
-//                     التشخيص
-//                   </label>
-//                   <input
-//                     value={formData.diagnosis}
-//                     onChange={(e) => handleChange("diagnosis", e.target.value)}
-//                     placeholder="اكتب التشخيص..."
-//                     className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
-//                   />
-//                 </div>
-
-//                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-//                   <div>
-//                     <label className="block text-sm font-bold text-slate-700 mb-2">
-//                       الدواء
-//                     </label>
-//                     <input
-//                       value={formData.medication}
-//                       onChange={(e) =>
-//                         handleChange("medication", e.target.value)
-//                       }
-//                       placeholder="اسم الدواء"
-//                       className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
-//                     />
-//                   </div>
-
-//                   <div>
-//                     <label className="block text-sm font-bold text-slate-700 mb-2">
-//                       الجرعة والتعليمات
-//                     </label>
-//                     <input
-//                       value={formData.dosage}
-//                       onChange={(e) => handleChange("dosage", e.target.value)}
-//                       placeholder="الجرعة وطريقة الاستخدام"
-//                       className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
-//                     />
-//                   </div>
-//                 </div>
-
-//                 <div>
-//                   <label className="block text-sm font-bold text-slate-700 mb-2">
-//                     التحاليل المطلوبة
-//                   </label>
-//                   <input
-//                     value={formData.labTest}
-//                     onChange={(e) => handleChange("labTest", e.target.value)}
-//                     placeholder="اكتب التحاليل المطلوبة..."
-//                     className="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-primary"
-//                   />
-//                 </div>
-
-//                 <button
-//                   type="submit"
-//                   className="w-full sm:w-auto bg-primary hover:bg-sky-700 text-white px-6 py-3 rounded-xl transition"
-//                 >
-//                   حفظ بيانات الكشف
-//                 </button>
-//               </section>
-//             </div>
-//           </form>
-//         </div>
-//       </main>
-
-//   );
-// }
-
-
-
-
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Save } from "lucide-react";
@@ -287,13 +6,56 @@ import {
   medicalRecords,
   MEDICAL_RECORDS_KEY,
 } from "../../data/medicalRecordsData";
+import { createMedicalRecord } from "../../services/medicalRecordsService";
+import { updateAppointmentStatus } from "../../services/appointmentsService";
 
 export default function ConsultationRoom() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Receive the selected patient from the waiting queue
-  const patient = location.state?.patient || {};
+
+
+// Get the saved appointment if the page is opened from the sidebar
+const savedAppointment = (() => {
+  try {
+    return JSON.parse(localStorage.getItem("currentConsultation"));
+  } catch {
+    return null;
+  }
+})();
+
+// Prefer navigation data, otherwise use the saved appointment
+const appointment =
+  location.state?.appointment || savedAppointment;
+
+const apiPatient = appointment?.patientId;
+
+// Keep compatibility with the waiting queue and dashboard navigation
+// const patient = location.state?.patient || (apiPatient
+//   ? {
+//       name: apiPatient.userId?.fullName || "",
+//       patientCode: apiPatient._id || "",
+//       patientId: apiPatient._id || "",
+//       phone: apiPatient.userId?.phone || "",
+//       age: apiPatient.userId?.age || "",
+//       gender: apiPatient.userId?.gender || "",
+//       appointmentTime: appointment.startAt,
+//       status: appointment.status,
+//     }
+//   : {});
+const patient = location.state?.patient || (apiPatient
+  ? {
+      name: apiPatient.userId?.fullName || "",
+      patientCode: apiPatient.medicalFileNumber || "",
+      medicalFileNumber: apiPatient.medicalFileNumber || "",
+      patientId: apiPatient._id || "",
+      phone: apiPatient.userId?.phone || "",
+      age: apiPatient.userId?.age || "",
+      gender: apiPatient.gender ?? "",
+      appointmentTime: appointment.startAt,
+      status: appointment.status,
+    }
+  : {});
 
   // Consultation form data
   const [formData, setFormData] = useState({
@@ -305,9 +67,14 @@ export default function ConsultationRoom() {
     },
     notes: "",
     diagnosis: "",
+  medications: [
+  {
     medication: "",
     dosage: "",
-    labTest: "",
+  },
+],
+    // labTest: "",
+    doctorNotes: "",
   });
 
   const [error, setError] = useState("");
@@ -342,7 +109,7 @@ export default function ConsultationRoom() {
   };
 
   // Save consultation data to the patient's medical record
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -353,9 +120,39 @@ export default function ConsultationRoom() {
       return;
     }
 
-    try {
-      const savedRecords = localStorage.getItem(MEDICAL_RECORDS_KEY);
-      let records = medicalRecords;
+   
+try {
+await createMedicalRecord({
+  patientId: patient.patientId || patient.patientCode,
+  diagnosis: formData.diagnosis.trim(),
+  medicalHistory: formData.medicalHistory.trim(),
+  symptoms: formData.notes.trim(),
+
+  vitals: {
+    bloodPressure: formData.vitals.bloodPressure,
+    heartRate: formData.vitals.heartRate,
+    temperature: formData.vitals.temperature,
+  },
+
+ prescriptions: formData.medications
+  .filter((item) => item.medication.trim())
+  .map(
+    (item) =>
+      `${item.medication.trim()} - ${item.dosage.trim()}`
+  ),
+   
+    notes: formData.doctorNotes.trim(),
+  });
+
+  if (!appointment?._id) {
+  throw new Error("Appointment ID is missing");
+}
+
+await updateAppointmentStatus(appointment._id, "completed");
+
+  const savedRecords = localStorage.getItem(MEDICAL_RECORDS_KEY);
+  
+  let records = medicalRecords;
 
       if (savedRecords) {
         try {
@@ -377,9 +174,9 @@ export default function ConsultationRoom() {
           return true;
         }
 
-        return (
-          record.name.trim() === patient.name.trim()
-        );
+       return (
+  (record.name || "").trim() === (patient.name || "").trim()
+);
       });
 
       // Generate a new patient ID if needed
@@ -400,16 +197,15 @@ export default function ConsultationRoom() {
       const finalPatientCode =
         patientCode || `PAT-${String(recordId).padStart(5, "0")}`;
 
-      // Create the prescription
-      const prescription = formData.medication.trim()
-        ? [
-            {
-              medication: formData.medication.trim(),
-              dosage: formData.dosage.trim(),
-              instructions: formData.dosage.trim(),
-            },
-          ]
-        : [];
+    
+     // Create the prescription
+const prescription = (formData.medications || [])
+  .filter((item) => item.medication?.trim())
+  .map((item) => ({
+    medication: item.medication.trim(),
+    dosage: (item.dosage || "").trim(),
+    instructions: (item.dosage || "").trim(),
+  }));
 
       // Convert lab tests into a list
       const labTests = formData.labTest
@@ -471,11 +267,33 @@ export default function ConsultationRoom() {
         JSON.stringify(records)
       );
 
-      // Navigate to the patient's medical history
-      navigate(`/doctor/records/${recordId}`);
+    // Clear current consultation data
+localStorage.removeItem("currentConsultation");
+
+// Reset consultation form
+setFormData({
+  medicalHistory: "",
+  vitals: {
+    bloodPressure: "",
+    heartRate: "",
+    temperature: "",
+  },
+  notes: "",
+  diagnosis: "",
+  medications: [
+    {
+      medication: "",
+      dosage: "",
+    },
+  ],
+  doctorNotes: "",
+});
+
+// Return to doctor dashboard
+navigate("/doctor/doctordashboard", { replace: true });
     } catch (saveError) {
       console.error("Error saving consultation:", saveError);
-      setError("حصلت مشكلة أثناء حفظ الكشف. حاول مرة تانية.");
+      setError("ظهرت مشكلة أثناء حفظ الكشف. حاول مرة اخرى.");
     }
   };
 
@@ -533,12 +351,12 @@ export default function ConsultationRoom() {
             </p>
 
             <p>
-              <span className="text-slate-500">كود المريض: </span>
-              <span className="font-semibold">
-                {patient.patientCode ||
-                  patient.patientId ||
-                  "سيتم إنشاؤه عند الحفظ"}
-              </span>
+            <span className="text-slate-500">رقم الملف الطبي: </span>
+<span dir="ltr" className="font-semibold">
+  {patient.medicalFileNumber ||
+    patient.patientCode ||
+    "غير متاح"}
+</span>
             </p>
 
             <p>
@@ -632,6 +450,22 @@ export default function ConsultationRoom() {
                   placeholder="اكتب أعراض المريض وملاحظات الكشف..."
                   className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-primary focus:outline-none"
                 />
+
+                <div>
+  <label className="mb-2 block text-sm font-bold text-slate-700">
+    ملاحظات الطبيب
+  </label>
+
+  <textarea
+    rows={4}
+    value={formData.doctorNotes}
+    onChange={(e) =>
+      handleChange("doctorNotes", e.target.value)
+    }
+    placeholder="اكتب ملاحظات الطبيب..."
+    className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-primary focus:outline-none"
+  />
+</div>
               </div>
 
               <div>
@@ -649,7 +483,84 @@ export default function ConsultationRoom() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
+
+<div className="space-y-4">
+  <h3 className="text-sm font-bold text-slate-700">
+    الأدوية والجرعات
+  </h3>
+
+  {formData.medications.map((item, index) => (
+    <div
+      key={index}
+      className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2"
+    >
+      <div>
+        <label className="mb-2 block text-sm text-slate-600">
+          الدواء {index + 1}
+        </label>
+
+        <input
+          value={item.medication}
+          onChange={(e) => {
+            const updated = [...formData.medications];
+            updated[index].medication = e.target.value;
+            handleChange("medications", updated);
+          }}
+          placeholder="اسم الدواء"
+          className="w-full rounded-xl border border-slate-200 p-3 text-sm"
+        />
+      </div>
+
+      <div>
+        <label className="mb-2 block text-sm text-slate-600">
+          الجرعة والتعليمات
+        </label>
+
+        <input
+          value={item.dosage}
+          onChange={(e) => {
+            const updated = [...formData.medications];
+            updated[index].dosage = e.target.value;
+            handleChange("medications", updated);
+          }}
+          placeholder="الجرعة وطريقة الاستخدام"
+          className="w-full rounded-xl border border-slate-200 p-3 text-sm"
+        />
+      </div>
+
+      {formData.medications.length > 1 && (
+        <button
+          type="button"
+          onClick={() => {
+            handleChange(
+              "medications",
+              formData.medications.filter((_, i) => i !== index)
+            );
+          }}
+          className="text-sm text-red-600 sm:col-span-2"
+        >
+          حذف الدواء
+        </button>
+      )}
+    </div>
+  ))}
+
+  <button
+    type="button"
+    onClick={() =>
+      handleChange("medications", [
+        ...formData.medications,
+        { medication: "", dosage: "" },
+      ])
+    }
+    className="rounded-xl border border-primary px-4 py-2 text-sm text-primary"
+  >
+    + إضافة دواء آخر
+  </button>
+</div>
+
+              {/* <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="mb-2 block text-sm font-bold text-slate-700">
                     الدواء
@@ -679,11 +590,11 @@ export default function ConsultationRoom() {
                     className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-primary focus:outline-none"
                   />
                 </div>
-              </div>
+              </div> */}
 
-              <div>
+              {/* <div>
                 <label className="mb-2 block text-sm font-bold text-slate-700">
-                  التحاليل المطلوبة
+              التحاليل المطلوبة    
                 </label>
 
                 <input
@@ -694,7 +605,7 @@ export default function ConsultationRoom() {
                   placeholder="اكتب التحاليل وافصل بينها بفاصلة"
                   className="w-full rounded-xl border border-slate-200 p-3 text-sm focus:border-primary focus:outline-none"
                 />
-              </div>
+              </div> */}
 
               <button
                 type="submit"

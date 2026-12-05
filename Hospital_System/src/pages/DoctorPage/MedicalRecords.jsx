@@ -6,42 +6,86 @@ import {
   medicalRecords,
   MEDICAL_RECORDS_KEY,
 } from "../../data/medicalRecordsData";
+import { getDoctorPatients } from "../../services/medicalRecordsService";
 
 export default function MedicalRecords() {
+  console.log("MedicalRecords component rendered");
   const [records, setRecords] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
 
+  // useEffect(() => {
+  //   const savedRecords = localStorage.getItem(MEDICAL_RECORDS_KEY);
+
+  //   if (savedRecords) {
+  //     try {
+  //       setRecords(JSON.parse(savedRecords));
+  //     } catch {
+  //       setRecords(medicalRecords);
+  //     }
+  //   } else {
+  //     setRecords(medicalRecords);
+  //     localStorage.setItem(
+  //       MEDICAL_RECORDS_KEY,
+  //       JSON.stringify(medicalRecords)
+  //     );
+  //   }
+  // }, []);
   useEffect(() => {
-    const savedRecords = localStorage.getItem(MEDICAL_RECORDS_KEY);
+      console.log("MedicalRecords page mounted");
 
-    if (savedRecords) {
-      try {
-        setRecords(JSON.parse(savedRecords));
-      } catch {
-        setRecords(medicalRecords);
-      }
-    } else {
-      setRecords(medicalRecords);
-      localStorage.setItem(
-        MEDICAL_RECORDS_KEY,
-        JSON.stringify(medicalRecords)
-      );
-    }
-  }, []);
 
-  const filteredRecords = records.filter((patient) => {
-    const search = searchTerm.trim().toLowerCase();
+      const fetchRecords = async () => {
+  try {
+  const response = await getDoctorPatients();
 
-    return (
-      patient.name.toLowerCase().includes(search) ||
-      patient.patientId.toLowerCase().includes(search)
-    );
-  });
+    // alert(JSON.stringify(response.data));
+    setRecords(response.data);
+    console.log("Doctor Patients:", response.data);
+  } catch (error) {
+    console.error("Failed to fetch medical records:", error);
+  }
+};
 
-  const totalVisits = records.reduce(
-    (total, patient) => total + patient.visits.length,
-    0
-  );
+//   const fetchRecords = async () => {
+//     try {
+//       const response = await getPatientMedicalHistory(
+//   "6b0f1b6de3c825a0b072f523"
+// );
+
+// console.log("Medical History API:", response.data);
+// setRecords(response.data);
+
+
+//     } catch (error) {
+//       console.error("Failed to fetch medical records:", error);
+//     }
+//   };
+
+  fetchRecords();
+}, []);
+
+  // const filteredRecords = records.filter((patient) => {
+  //   const search = searchTerm.trim().toLowerCase();
+
+  //   return (
+  //     patient.name.toLowerCase().includes(search) ||
+  //     patient.patientId.toLowerCase().includes(search)
+  //   );
+  // });
+const filteredRecords = records.filter((patient) => {
+  const search = searchTerm.trim().toLowerCase();
+  const name = (patient.fullName || "").toLowerCase();
+  const patientId = (patient.patientId || "").toLowerCase();
+console.log("Patient row:", patient);
+  
+  return name.includes(search) || patientId.includes(search);
+});
+
+  // const totalVisits = records.reduce(
+  //   (total, patient) => total + patient.visits.length,
+  //   0
+  // );
+const totalVisits = records.length;
 
   const formatDate = (date) =>
     new Date(`${date}T00:00:00`).toLocaleDateString("ar-EG");
@@ -117,21 +161,21 @@ export default function MedicalRecords() {
 
               <tbody className="divide-y divide-slate-100">
                 {filteredRecords.map((patient) => {
-                  const latestVisit = [...patient.visits].sort(
-                    (a, b) => new Date(b.date) - new Date(a.date)
-                  )[0];
-
+                  // const latestVisit = [...(patient.visits || [])].sort(
+                  //   (a, b) => new Date(b.date) - new Date(a.date)
+                  // )[0];
+                const latestVisit = patient.lastVisit;
                   return (
                     <tr
-                      key={patient.id}
+                      key={patient._id}
                       className="transition hover:bg-sky-50/50"
                     >
                       <td className="px-5 py-4">
                         <Link
-                          to={`/doctor/records/${patient.id}`}
+                          to={`/doctor/records/${patient.patientId}`}
                           className="font-bold text-dark transition hover:text-primary"
                         >
-                          {patient.name}
+                         {patient.fullName || patient.patientId}
                         </Link>
                       </td>
 
@@ -140,16 +184,16 @@ export default function MedicalRecords() {
                       </td>
 
                       <td className="px-5 py-4 text-sm text-slate-600">
-                        {latestVisit ? formatDate(latestVisit.date) : "—"}
+                        {latestVisit ? new Date(latestVisit).toLocaleDateString("ar-EG") : "—"}
                       </td>
 
                       <td className="px-5 py-4 text-sm text-slate-600">
-                        {patient.visits.length}
+                        {patient.visitsCount || 0}
                       </td>
 
                       <td className="px-5 py-4">
                         <Link
-                          to={`/doctor/records/${patient.id}`}
+                          to={`/doctor/records/${patient.patientId}`}
                           className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-3 py-2 text-sm font-semibold text-primary transition hover:bg-sky-100"
                         >
                           عرض التفاصيل
@@ -161,12 +205,12 @@ export default function MedicalRecords() {
                 })}
 
                 {filteredRecords.length === 0 && (
-                  <tr>
+                    <tr key="empty-row">
                     <td
                       colSpan="5"
                       className="px-5 py-12 text-center text-sm text-slate-500"
                     >
-                      مفيش مريض مطابق لعملية البحث.
+                      لا يوجد مريض مطابق لعملية البحث.
                     </td>
                   </tr>
                 )}
