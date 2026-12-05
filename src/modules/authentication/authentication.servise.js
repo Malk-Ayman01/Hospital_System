@@ -3,11 +3,27 @@ import { RoleEnum } from '../../common/enum/user.enum.js'
 import { ConflictException, ForbiddenException, UnauthorizedException } from '../../common/exceptions/index.js'
 import { compare, createAccessToken, hash, hashAccessCode } from '../../common/security/index.js'
 
+
+const generateMedicalFileNumber = async () => {
+    let fileNumber;
+
+    do {
+        fileNumber = `CP-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    } while (await PatientModel.exists({ medicalFileNumber: fileNumber }));
+
+    return fileNumber;
+};
 // بيعمل البروفايل الفاضي حسب الـ role (الـ admin مفيش له بروفايل)
 const createProfile = async ({ userId, role, gender, dateOfBirth }) => {
     switch (role) {
         case RoleEnum.PATIENT:
-            return PatientModel.create({ userId, gender, dateOfBirth })
+            return PatientModel.create({
+                userId,
+                gender,
+                dateOfBirth,
+                medicalFileNumber: await generateMedicalFileNumber(),
+            });
+            
         case RoleEnum.DOCTOR:
             return DoctorModel.create({ userId })
         case RoleEnum.RECEPTIONIST:

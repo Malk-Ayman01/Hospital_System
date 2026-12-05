@@ -3,11 +3,11 @@ import { DB_NAME, DB_URI } from '../src/config.js'
 import { DepartmentModel } from '../src/DB/model/department.model.js'
 
 const departments = [
-    { name: 'Cardiology' },
-    { name: 'Neurosurgery' },
-    { name: 'Neonatology' },
-    { name: 'Orthopedics' },
-    { name: 'General Internal Medicine' },
+    { name: 'عيادة القلب' },
+    { name: 'جراحة مخ و اعصاب' },
+    { name: 'عيادة طب حديثي الولادة' },
+    { name: 'عيادة طب وجراحة العظامي ' },
+    { name: 'عيادة الطب الباطني العام' },
 ]
 
 try {

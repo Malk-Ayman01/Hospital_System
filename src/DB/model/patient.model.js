@@ -2,8 +2,18 @@ import mongoose from 'mongoose';
 import { GenderEnum } from '../../common/enum/patient.enum.js';
 
 const patientSchema = new mongoose.Schema({
+    medicalFileNumber: {
+        type: String,
+        unique: true,
+        sparse: true,
+    },
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },
     nationalId: { type: String, unique: true, sparse: true },
+    medicalFileNumber: {
+        type: String,
+        unique: true,
+        sparse: true,
+    },
     dateOfBirth: Date,
     gender: { type: Number, enum: Object.values(GenderEnum) },
     address: String,

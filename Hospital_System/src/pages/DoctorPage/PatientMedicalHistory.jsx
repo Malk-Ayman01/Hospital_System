@@ -12,36 +12,34 @@ import {
   ClipboardList,
 } from "lucide-react";
 import {
-  getPatientMedicalHistory,
-} from "../../services/medicalRecordsService";
+  medicalRecords,
+  MEDICAL_RECORDS_KEY,
+} from "../../data/medicalRecordsData";
 
 export default function PatientMedicalHistory() {
   const { patientId } = useParams();
- const [patient, setPatient] = useState(null);
-const [visits, setVisits] = useState([]);
-const [loading, setLoading] = useState(true);
+  const [patient, setPatient] = useState(null);
+  const [loading, setLoading] = useState(true);
 
- useEffect(() => {
-  const fetchPatientHistory = async () => {
-    try {
-      setLoading(true);
+  useEffect(() => {
+    const savedRecords = localStorage.getItem(MEDICAL_RECORDS_KEY);
+    let records = medicalRecords;
 
-      const response = await getPatientMedicalHistory(patientId);
-
-      setPatient(response.data.patient);
-
-setVisits(response.data.records || []);
-    } catch (error) {
-      console.error("Failed to fetch patient history:", error);
-      setPatient(null);
-      setVisits([]);
-    } finally {
-      setLoading(false);
+    if (savedRecords) {
+      try {
+        records = JSON.parse(savedRecords);
+      } catch {
+        records = medicalRecords;
+      }
     }
-  };
 
-  fetchPatientHistory();
-}, [patientId]);
+    const foundPatient = records.find(
+      (item) => String(item.id) === String(patientId)
+    );
+
+    setPatient(foundPatient || null);
+    setLoading(false);
+  }, [patientId]);
 
   const formatDate = (date) =>
     new Date(`${date}T00:00:00`).toLocaleDateString("ar-EG", {
@@ -76,9 +74,9 @@ setVisits(response.data.records || []);
     );
   }
 
- const sortedVisits = [...visits].sort(
-  (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-);
+  const sortedVisits = [...patient.visits].sort(
+    (a, b) => new Date(b.date) - new Date(a.date)
+  );
 
   return (
     <main dir="rtl" className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
@@ -99,7 +97,7 @@ setVisits(response.data.records || []);
 
             <div className="flex-1">
               <h1 className="text-2xl font-bold text-dark">
-                {patient.userId?.fullName || "غير معروف"}
+                {patient.name}
               </h1>
               <p className="mt-1 text-sm text-slate-500">
                 كود المريض: {patient.patientId}
@@ -107,35 +105,16 @@ setVisits(response.data.records || []);
             </div>
 
             <div className="rounded-xl bg-sky-50 px-4 py-3 text-sm text-primary">
-             عدد الزيارات: {visits.length}
+              عدد الزيارات: {patient.visits.length}
             </div>
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-4 border-t border-slate-100 pt-6 sm:grid-cols-2 lg:grid-cols-3">
-            <InfoItem
-  label="العمر"
-  value={
-    patient.dateOfBirth
-      ? `${Math.floor(
-          (new Date() - new Date(patient.dateOfBirth)) /
-            (365.25 * 24 * 60 * 60 * 1000)
-        )} سنة`
-      : "غير مسجل"
-  }
-/>
-           <InfoItem
-  label="النوع"
-  value={
-    patient.gender === 0
-      ? "ذكر"
-      : patient.gender === 1
-        ? "أنثى"
-        : "غير مسجل"
-  }
-/>
+            <InfoItem label="العمر" value={`${patient.age} سنة`} />
+            <InfoItem label="النوع" value={patient.gender} />
             <InfoItem
               label="رقم الهاتف"
-              value={patient.userId?.phone || "غير مسجل"}
+              value={patient.phone}
               icon={<Phone size={17} />}
             />
           </div>
@@ -148,15 +127,11 @@ setVisits(response.data.records || []);
               التاريخ المرضي
             </h2>
             <p className="text-sm leading-7 text-slate-600">
-              {visits.find((visit) => visit.medicalHistory)?.medicalHistory ||
-patient.medicalHistory ||
-(patient.chronicConditions?.length > 0
-  ? patient.chronicConditions.join("، ")
-  : "لا يوجد تاريخ مرضي مسجل")}
+              {patient.medicalHistory || "لا يوجد تاريخ مرضي مسجل"}
             </p>
           </div>
 
-          {/* <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
             <h2 className="mb-3 flex items-center gap-2 font-bold text-dark">
               <ClipboardList size={20} className="text-primary" />
               الحساسية
@@ -164,7 +139,7 @@ patient.medicalHistory ||
             <p className="text-sm leading-7 text-slate-600">
               {patient.allergies || "لا توجد حساسية مسجلة"}
             </p>
-          </div> */}
+          </div>
         </section>
 
         <section className="space-y-5">
@@ -189,15 +164,11 @@ patient.medicalHistory ||
                   </h3>
                   <p className="mt-1 flex items-center gap-2 text-sm text-slate-500">
                     <CalendarDays size={16} />
-                    {new Date(visit.createdAt).toLocaleDateString("ar-EG", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-})}
+                    {formatDate(visit.date)}
                   </p>
                 </div>
                 <span className="w-fit rounded-lg bg-white px-3 py-2 text-sm font-semibold text-primary">
-                  {visit.diagnosis || "كشف طبي"}
+                  {visit.diagnosis}
                 </span>
               </div>
 
@@ -244,33 +215,39 @@ patient.medicalHistory ||
                     الروشتة الطبية
                   </h4>
 
-               {visit.prescriptions?.length > 0 ? (
-  <div className="space-y-3">
-    {visit.prescriptions.map((medicine, medicineIndex) => (
-      <div
-        key={medicineIndex}
-        className="rounded-xl bg-slate-50 p-4"
-      >
-        <p className="font-semibold text-dark">
-          {medicine}
-        </p>
-      </div>
-    ))}
-  </div>
-) : (
-  <p className="text-sm text-slate-500">
-    لا توجد أدوية مسجلة في هذه الزيارة
-  </p>
-)}
+                  {visit.prescription?.length > 0 ? (
+                    <div className="space-y-3">
+                      {visit.prescription.map((medicine, medicineIndex) => (
+                        <div
+                          key={medicineIndex}
+                          className="rounded-xl bg-slate-50 p-4"
+                        >
+                          <p className="font-semibold text-dark">
+                            {medicine.medication}
+                          </p>
+                          <p className="mt-1 text-sm text-slate-600">
+                            الجرعة: {medicine.dosage}
+                          </p>
+                          <p className="mt-1 text-sm text-slate-500">
+                            التعليمات: {medicine.instructions || "غير محددة"}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-500">
+                      لا توجد أدوية مسجلة في هذه الزيارة
+                    </p>
+                  )}
                 </div>
 
                 <div>
-                  {/* <h4 className="mb-3 flex items-center gap-2 font-bold text-dark">
+                  <h4 className="mb-3 flex items-center gap-2 font-bold text-dark">
                     <FlaskConical size={18} className="text-primary" />
                     التحاليل والفحوصات
-                  </h4> */}
+                  </h4>
 
-                  {/* {visit.labTests?.length > 0 ? (
+                  {visit.labTests?.length > 0 ? (
                     <div className="space-y-2">
                       {visit.labTests.map((test, testIndex) => (
                         <div
@@ -292,7 +269,7 @@ patient.medicalHistory ||
                     <p className="text-sm text-slate-500">
                       لا توجد تحاليل مسجلة في هذه الزيارة
                     </p>
-                  )} */}
+                  )}
                 </div>
               </div>
             </article>

@@ -54,8 +54,7 @@ function Login() {
             const response = await fetch(`${API_URL}/auth/login`, {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json",
-                    "ngrok-skip-browser-warning": "true"
+                    "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
                     email: formData.email.trim(),
@@ -93,15 +92,11 @@ function Login() {
                     break
 
                 case "doctor":
-                    navigate("/doctor/doctordashboard")
+                    navigate("/doctor/dashboard")
                     break
 
                 case "receptionist":
                     navigate("/sales/dashboard")
-                    break
-
-                case "admin":
-                    navigate("/admin/dashboard")
                     break
 
                 default:
@@ -162,7 +157,6 @@ function Login() {
                                 <option value="patient">Patient</option>
                                 <option value="doctor">Doctor</option>
                                 <option value="sales">Sales</option>
-                                <option value="admin">Admin</option>
                             </select>
                         </div>
                     </div>

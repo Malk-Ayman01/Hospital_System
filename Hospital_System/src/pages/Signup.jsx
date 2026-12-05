@@ -73,7 +73,7 @@ export default function Signup() {
         }
 
         if (accountType !== "patient" && !accessCode.trim()) {
-            nextErrors.accessCode = "Access code is required for this account type."
+            nextErrors.accessCode = "Access code is required for Doctor and Receptionist accounts."
         }
 
         if (form.gender === "") {
@@ -91,6 +91,7 @@ export default function Signup() {
         setErrors(nextErrors)
         return Object.keys(nextErrors).length === 0
     }
+
     const handleSubmit = async (event) => {
         event.preventDefault()
 
@@ -210,11 +211,10 @@ export default function Signup() {
                         <div
                             role="status"
                             aria-live="polite"
-                            className={`mb-6 rounded-xl border p-4 text-sm ${
-                                isSuccess ?
-                                    "border-green-200 bg-green-50 text-green-700"
-                                :   "border-red-200 bg-red-50 text-red-700"
-                            }`}>
+                            className={`mb-6 rounded-xl border p-4 text-sm ${isSuccess ?
+                                "border-green-200 bg-green-50 text-green-700"
+                                : "border-red-200 bg-red-50 text-red-700"
+                                }`}>
                             {message}
                         </div>
                     )}
@@ -244,7 +244,6 @@ export default function Signup() {
                                     <option value="patient">Patient</option>
                                     <option value="doctor">Doctor</option>
                                     <option value="receptionist">Receptionist</option>
-                                    <option value="admin">Admin</option>
                                 </select>
                             </div>
 
@@ -262,9 +261,9 @@ export default function Signup() {
                                     autoComplete="off"
                                     placeholder={
                                         accountType === "doctor" ? "Enter doctor access code"
-                                        : accountType === "receptionist" ?
-                                            "Enter receptionist access code"
-                                        :   "Enter code if you have one"
+                                            : accountType === "receptionist" ?
+                                                "Enter receptionist access code"
+                                                : "Enter code if you have one"
                                     }
                                     value={accessCode}
                                     onChange={(event) => {
@@ -351,6 +350,7 @@ export default function Signup() {
                                 )}
                             </div>
                         </div>
+
                         {/* Password */}
                         <div>
                             <label
@@ -474,7 +474,7 @@ export default function Signup() {
                                     <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
                                     Creating account...
                                 </>
-                            :   "Create account"}
+                                : "Create account"}
                         </button>
 
                         <p className="text-center text-xs leading-5 text-slate-500">

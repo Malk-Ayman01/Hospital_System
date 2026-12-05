@@ -1,7 +1,8 @@
 import { PatientModel } from '../../DB/model/patient.model.js'
 import { NotFoundException } from '../../common/exceptions/index.js'
 
-const patientFields = 'dateOfBirth gender address emergencyContact bloodType allergies chronicConditions'
+const patientFields =
+    'medicalFileNumber dateOfBirth gender address emergencyContact bloodType allergies chronicConditions';
 const userFields = 'fullName email phone'
 
 export const profile = async (userId) => {

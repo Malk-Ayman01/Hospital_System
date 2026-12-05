@@ -1,3 +1,11 @@
 node_modules
 .env.development
 .env.production
+
+# Local environment files
+.env
+**/.env
+.env.*
+!.env.example
+!**/.env.example
+**/node_modules/
