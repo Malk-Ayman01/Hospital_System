@@ -12,3 +12,5 @@ router.get('/',authentication,authorization(RoleEnum.ADMIN,RoleEnum.RECEPTIONIST
 router.patch('/:id/status',authentication,authorization(RoleEnum.DOCTOR,RoleEnum.ADMIN,RoleEnum.RECEPTIONIST),validation(v.status),async(req,res)=>successResponse(res,await s.updateAppointmentStatus(req.user._id,req.role,req.validate.params.id,req.validate.body.status),'Appointment updated'))
 router.patch('/:id/cancel',authentication,authorization(RoleEnum.PATIENT),validation(v.id),async(req,res)=>successResponse(res,await s.cancelAppointment(req.user._id,req.validate.params.id),'Appointment cancelled'))
 export default router
+
+

@@ -6,7 +6,7 @@ const doctorSchema = new mongoose.Schema({
     departmentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Department', index: true }, // one department only
     specialty: { type: String, index: true },
     licenseNumber: { type: String, unique: true, sparse: true },
-    consultationFee: { type: Number, min: 0 }, // piastres (integer)
+    consultationFee: { type: Number, min: 0 }, // EGP (integer)
     bio: String,
     yearsOfExperience: Number,
 }, { timestamps: true })

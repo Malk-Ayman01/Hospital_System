@@ -37,6 +37,24 @@ export const bookAppointment = async (userId, { doctorId, startAt, reason }) => 
     const slot = available.find(x => x.startAt.getTime() === start.getTime()); if (!slot) throw ConflictException('Selected time slot is not available')
     let appointment
     try { appointment = await AppointmentModel.create({ patientId: patient._id, doctorId, startAt: slot.startAt, endAt: slot.endAt, reason }) } catch (e) { if (e.code === 11000) throw ConflictException('Selected time slot has already been booked'); throw e }
+
+    const invoice = await InvoiceModel.create({
+        appointmentId: appointment._id,
+        patientId: patient._id,
+        doctorId: doctor._id,
+        amount: doctor.consultationFee ?? 0,
+        currency: 'EGP',
+        status: InvoiceStatus.UNPAID
+    })
+
+    await notify(
+        userId,
+        NotificationType.INVOICE_CREATED,
+        'Invoice created',
+        'An invoice was created for your booked appointment.',
+        invoice._id
+    )
+
     await notify(userId, NotificationType.APPOINTMENT_BOOKED, 'Appointment booked', 'Your appointment has been booked.', appointment._id)
     await notify(doctor.userId._id, NotificationType.APPOINTMENT_BOOKED, 'New appointment', 'A patient booked an appointment.', appointment._id)
     return populate(AppointmentModel.findById(appointment._id))
@@ -88,36 +106,36 @@ export const updateAppointmentStatus = async (userId, role, id, status) => {
     a.status = status
     await a.save()
 
-    if (status === AppointmentStatus.COMPLETED) {
-        const d = await DoctorModel.findById(a.doctorId)
-        const fee = d?.consultationFee ?? 0
+    // if (status === AppointmentStatus.COMPLETED) {
+    //     const d = await DoctorModel.findById(a.doctorId)
+    //     const fee = d?.consultationFee ?? 0
 
-        const invoice = await InvoiceModel.findOneAndUpdate(
-            { appointmentId: a._id },
-            {
-                $setOnInsert: {
-                    appointmentId: a._id,
-                    patientId: a.patientId,
-                    doctorId: a.doctorId,
-                    amount: fee,
-                    status: InvoiceStatus.UNPAID,
-                    currency: 'EGP'
-                }
-            },
-            { upsert: true, new: true }
-        )
+    //     const invoice = await InvoiceModel.findOneAndUpdate(
+    //         { appointmentId: a._id },
+    //         {
+    //             $setOnInsert: {
+    //                 appointmentId: a._id,
+    //                 patientId: a.patientId,
+    //                 doctorId: a.doctorId,
+    //                 amount: fee,
+    //                 status: InvoiceStatus.UNPAID,
+    //                 currency: 'EGP'
+    //             }
+    //         },
+    //         { upsert: true, new: true }
+    //     )
 
-        const p = await PatientModel.findById(a.patientId)
-        if (p) {
-            await notify(
-                p.userId,
-                NotificationType.INVOICE_CREATED,
-                'Invoice created',
-                'An invoice was created for your completed appointment.',
-                invoice._id
-            )
-        }
-    }
+    //     const p = await PatientModel.findById(a.patientId)
+    //     if (p) {
+    //         await notify(
+    //             p.userId,
+    //             NotificationType.INVOICE_CREATED,
+    //             'Invoice created',
+    //             'An invoice was created for your completed appointment.',
+    //             invoice._id
+    //         )
+    //     }
+    // }
 
     const p = await PatientModel.findById(a.patientId)
     if (p) {
@@ -132,3 +150,4 @@ export const updateAppointmentStatus = async (userId, role, id, status) => {
 
     return a
 }
+
