@@ -15,3 +15,11 @@ export const updateProfile = z.object({
         chronicConditions: z.array(z.string().trim().min(1).max(100)).max(50).optional(),
     }).refine(data => Object.keys(data).length > 0, 'At least one field is required'),
 })
+
+export const searchPatients = z.object({
+    query: z.object({
+        search: z.string().trim().min(1).max(100),
+        page: z.coerce.number().int().min(1).default(1),
+        limit: z.coerce.number().int().min(1).max(100).default(20)
+    })
+})

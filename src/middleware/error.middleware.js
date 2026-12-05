@@ -17,7 +17,9 @@ export const globalErrorHandler = (err, req, res, next) => {
     }
 
     return res.status(status).json({
-        error_message: message,
+        // OLD IMPLEMENTATION - PRESERVED: error_message: message,
+        // NEW IMPLEMENTATION uses the frontend's consistent `message` key.
+        message,
         cause: err.cause?.issues ? { issues: err.cause.issues } : undefined,
         stack: NODE_ENV === 'development' && status >= 500 ? err.stack : undefined
     })
