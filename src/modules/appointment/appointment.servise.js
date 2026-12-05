@@ -68,8 +68,17 @@ export const updateAppointmentStatus = async (userId, role, id, status) => {
         throw BadRequestException('Only booked appointments can be confirmed')
     }
 
-    if (status === 'in_progress' && ![AppointmentStatus.BOOKED, AppointmentStatus.CONFIRMED].includes(a.status)) {
-        throw BadRequestException('Only booked or confirmed appointments can be started')
+    if (
+        status === AppointmentStatus.IN_PROGRESS &&
+        ![
+            AppointmentStatus.BOOKED,
+            AppointmentStatus.CONFIRMED,
+            AppointmentStatus.CALLED
+        ].includes(a.status)
+    ) {
+        throw BadRequestException(
+            'Only booked, confirmed, or called appointments can be started'
+        )
     }
 
     if (status === 'completed' && a.status !== AppointmentStatus.IN_PROGRESS) {
